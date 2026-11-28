@@ -1,228 +1,278 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>SPX Scanner Mobile (GitHub)</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>SPX Inventário Mobile</title>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: #0F172A;
-      color: #FFF;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-    .top {
-      background: linear-gradient(135deg, #EE4D2D, #FF6B3D);
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-weight: 800;
-      font-size: 15px;
-    }
-    .badge-modo {
-      background: rgba(0,0,0,0.25);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 11px;
-    }
-    #reader {
-      width: 100%;
-      flex: 1;
-      min-height: 300px;
-      background: #000;
-    }
-    #reader video { object-fit: cover !important; }
-    .status-bar {
-      padding: 12px 16px;
-      background: #1E293B;
-      font-size: 13px;
-      font-weight: 700;
-      text-align: center;
-      border-top: 1px solid #334155;
-    }
-    .status-bar.ok { background: #065F46; color: #D1FAE5; }
-    .status-bar.err { background: #991B1B; color: #FEE2E2; }
-    .panel {
-      padding: 12px 14px;
-      background: #1E293B;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    select, input {
-      width: 100%;
-      padding: 11px;
-      border-radius: 9px;
-      border: 1px solid #475569;
-      background: #0F172A;
-      color: #FFF;
-      font-size: 14px;
-    }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .btn {
-      padding: 13px;
-      border: none;
-      border-radius: 10px;
-      font-weight: 800;
-      font-size: 14px;
-      color: #FFF;
-      cursor: pointer;
-    }
-    .btn-switch { background: #3B82F6; }
-    .btn-send { background: #EE4D2D; }
-    .btn-close { background: #475569; }
+    :root{--spx:#ee4d2d;--bg:#0f172a;--panel:#1e293b;--panel2:#29364d;--surface:#fff;--text:#f8fafc;--muted:#aab5c7;--ok:#22c55e;--warn:#f59e0b;--danger:#ef4444;--line:#334155}
+    *{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}body{padding:env(safe-area-inset-top) 0 calc(18px + env(safe-area-inset-bottom));}
+    button,input,select,textarea{font:inherit}button{cursor:pointer} .app{max-width:760px;margin:0 auto;min-height:100vh;padding:12px 13px 24px}
+    .top{display:flex;align-items:center;gap:11px;padding:9px 3px 15px}.brand{width:52px;height:48px;background:linear-gradient(145deg,#fff,#f0f2f5);border-radius:13px;display:flex;align-items:center;justify-content:center;gap:0;box-shadow:0 5px 14px #0005}.brand b{font-size:20px;font-style:italic;letter-spacing:-2px;color:#172033}.brand svg{width:19px;height:19px}.brandtxt{flex:1;min-width:0}.brandtxt strong{display:block;font-size:15px;font-weight:850}.brandtxt span{display:block;font-size:11px;color:var(--muted);margin-top:2px}.cycle{font-size:10px;font-weight:800;padding:6px 9px;border-radius:999px;background:#123d31;color:#86efac;white-space:nowrap}
+    .panel{background:var(--panel);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 3px 12px #0002}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px}.panel-head strong{font-size:14px}.status{font-size:10px;font-weight:800;padding:5px 8px;border-radius:999px;background:#334155;color:var(--muted)}.status.ok{background:#064e3b;color:#a7f3d0}.status.err{background:#7f1d1d;color:#fecaca}.camera-wrap{position:relative;overflow:hidden;border-radius:13px;background:#080f1d;min-height:220px;display:flex;align-items:center;justify-content:center}.reader{width:100%;min-height:220px}.reader video{width:100%!important;max-height:42vh!important;object-fit:cover!important;border-radius:13px}.camera-placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;text-align:center;padding:20px;color:var(--muted);background:#0b1220}.camera-placeholder strong{color:#fff;font-size:16px}.camera-controls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.btn{border:0;border-radius:11px;padding:12px 10px;font-weight:800;font-size:12px;min-height:44px}.btn-primary{background:var(--spx);color:white;box-shadow:0 3px 9px #ee4d2d44}.btn-dark{background:#334155;color:white}.btn-light{background:#fff;color:#172033;border:1px solid #dbe1e8}.btn-disabled{opacity:.45;pointer-events:none}
+    .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}.info{background:#334155;border-radius:11px;padding:10px}.info small{display:block;color:#d5dce6;font-size:10px;margin-bottom:4px}.info b{font-size:15px}.progress{height:8px;background:#334155;border-radius:99px;overflow:hidden;margin-top:9px}.progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ee4d2d,#ff8b35);border-radius:99px;transition:width .25s}.manual{display:flex;gap:8px;margin-top:10px}.manual input{min-width:0;flex:1}.field{margin-bottom:11px}.field label{display:block;color:#cbd5e1;font-size:11px;font-weight:700;margin-bottom:5px}.field input,.field select,.field textarea,.manual input{width:100%;background:#0f172a;border:1px solid #475569;color:#fff;border-radius:10px;padding:12px;font-size:13px;outline:none;min-height:44px}.field input:focus,.field select:focus,.manual input:focus{border-color:#fb765c;box-shadow:0 0 0 3px #ee4d2d22}.row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.recent{background:#334155;border-radius:12px;padding:12px;margin-top:10px}.recent small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 0}.bottom button{background:transparent;border:0;color:#bac4d3;padding:9px 2px;font-size:10px;font-weight:700}.bottom button.active{color:#ff8065}
+    .modal{position:fixed;inset:0;background:#020617c9;z-index:20;display:none;align-items:flex-end;justify-content:center;padding:10px}.modal.open{display:flex}.modal-card{width:min(620px,100%);background:#fff;color:#172033;border-radius:20px 20px 14px 14px;padding:17px;max-height:92vh;overflow:auto;box-shadow:0 20px 60px #0008}.modal-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.modal-top h2{margin:0;font-size:17px}.xbtn{border:0;background:#f1f5f9;color:#334155;border-radius:9px;width:34px;height:34px;font-size:20px}.equipment{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-bottom:13px}.equipment strong{font-size:14px}.equipment small{display:block;color:#64748b;margin-top:4px;font-size:11px}.light-field{margin-bottom:11px}.light-field label{display:block;font-size:11px;font-weight:800;color:#475569;margin-bottom:5px}.light-field input,.light-field select,.light-field textarea{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:11px;background:#fff;color:#172033;min-height:43px;font-size:13px}.modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.modal-actions .btn{min-height:46px}.warnbox{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;padding:10px;border-radius:10px;font-size:11px;margin:8px 0}.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;background:#f8fafc;color:#172033;padding:11px 15px;border-radius:12px;box-shadow:0 8px 28px #0006;font-size:12px;font-weight:700;max-width:90vw;display:none;text-align:center}.bridge-error{background:#7f1d1d;color:#fee2e2;padding:12px;border-radius:12px;font-size:12px;display:none;margin-bottom:12px}.spinner{width:18px;height:18px;border:2px solid #ffffff55;border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:inline-block;vertical-align:middle}@keyframes spin{to{transform:rotate(360deg)}}
+    @media(min-width:640px){.app{padding-top:20px}.modal{align-items:center}.modal-card{border-radius:20px}.camera-wrap{min-height:300px}}
   </style>
 </head>
 <body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><b>SPX</b><svg viewBox="0 0 36 30"><path d="M4 9 18 2l14 7v13l-14 7L4 22Z" fill="none" stroke="#ee4d2d" stroke-width="2.8"/><path d="M4 9 18 17l14-8M18 17v12" fill="none" stroke="#ee4d2d" stroke-width="2.3"/></svg></div>
+    <div class="brandtxt"><strong>SPX INVENTÁRIO</strong><span id="operatorLabel">Scanner e auditoria de equipamentos</span></div>
+    <span class="cycle" id="cycleChip">CICLO</span>
+  </header>
 
-  <div class="top">
-    <span>📷 SPX Scanner Mobile</span>
-    <span class="badge-modo" id="lblModo">INVENTÁRIO</span>
+  <div class="bridge-error" id="bridgeError">Não foi possível conectar ao painel Apps Script. Feche esta guia e abra o SPX Mobile pelo link principal do inventário.</div>
+
+  <section class="panel">
+    <div class="panel-head"><strong>Scanner de equipamentos</strong><span class="status" id="cameraStatus">Câmera desligada</span></div>
+    <div class="camera-wrap">
+      <div id="reader" class="reader"></div>
+      <div class="camera-placeholder" id="cameraPlaceholder"><div style="font-size:30px">▣</div><strong>Aponte para o código</strong><span style="font-size:11px">QR Code e código de barras • Leitura contínua</span><button class="btn btn-primary" id="startCameraBtn" onclick="iniciarCamera()">Ativar câmera traseira</button></div>
+    </div>
+    <div class="camera-controls">
+      <button class="btn btn-dark" id="torchBtn" onclick="alternarLanterna()" disabled>☼ Lanterna</button>
+      <button class="btn btn-dark" onclick="alternarSom()" id="soundBtn">♫ Som: ON</button>
+      <button class="btn btn-dark" onclick="alternarVibracao()" id="vibrateBtn">▤ Vibração: ON</button>
+    </div>
+    <div class="field" style="margin-top:12px;margin-bottom:0"><label>Local onde está realizando o inventário</label><select id="locationSelect" onchange="atualizarLocalResumo()"><option value="">Carregando locais...</option></select></div>
+    <div class="info-grid">
+      <div class="info"><small>Conferidos da base inicial</small><b id="confirmedValue">0 / 0</b></div>
+      <div class="info"><small>Pendentes da base inicial</small><b id="pendingValue">0</b></div>
+    </div>
+    <div class="progress"><i id="progressBar"></i></div>
+    <div style="display:flex;justify-content:space-between;color:var(--muted);font-size:10px;margin-top:5px"><span id="progressPct">0%</span><span id="newCount">Novos: 0</span></div>
+    <div class="manual"><input id="manualCode" placeholder="Digitar ou colar serial / código"><button class="btn btn-primary" onclick="lerManual()">Buscar</button></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><strong>Última leitura</strong><span class="status" id="lastStatus">Aguardando</span></div>
+    <div class="recent"><strong id="lastName">Nenhum equipamento lido</strong><small id="lastDetails">A câmera e o leitor manual estão prontos.</small></div>
+  </section>
+
+  <nav class="bottom">
+    <button class="active" onclick="irScanner()">▣<br>Scanner</button>
+    <button onclick="mostrarResumo()">▥<br>Progresso</button>
+    <button onclick="atualizarResumo()">↻<br>Sincronizar</button>
+  </nav>
+</div>
+
+<!-- Modal de confirmação -->
+<div class="modal" id="confirmModal">
+  <div class="modal-card">
+    <div class="modal-top"><h2>Conferência de equipamento</h2><button class="xbtn" onclick="cancelarModal()">×</button></div>
+    <div class="equipment"><strong id="modalEquipName">Equipamento</strong><small id="modalEquipCode">Serial</small><small id="modalEquipMeta">Local cadastrado: —</small></div>
+    <div id="alreadyWarn" class="warnbox" style="display:none">Este equipamento já foi conferido neste ciclo. Uma revalidação será registrada sem duplicar a contagem.</div>
+    <div class="row2">
+      <div class="light-field"><label>Local cadastrado</label><input id="registeredLocation" disabled></div>
+      <div class="light-field"><label>Local encontrado</label><select id="foundLocation"></select></div>
+    </div>
+    <div id="localWarn" class="warnbox" style="display:none">A localização encontrada é diferente da localização cadastrada. Confirme a alteração somente se o equipamento foi localizado neste novo local.</div>
+    <div class="row2">
+      <div class="light-field"><label>Estoque / Situação</label><select id="assetStock"><option>🖥️ Em Uso na Operação</option><option>📦 Em Estoque</option><option>👤 Alocado ao Colaborador</option><option>Em manutenção</option></select></div>
+      <div class="light-field"><label>Estado</label><select id="assetState"><option value="🟢 Funcionando">Funcionando</option><option value="🔴 Com Defeito">Com defeito</option><option value="🟡 Em manutenção">Em manutenção</option></select></div>
+    </div>
+    <div class="row2">
+      <div class="light-field"><label>Colaborador responsável</label><input id="assetColab" placeholder="Nome do colaborador"></div>
+      <div class="light-field"><label>Email de alocação</label><input id="assetEmail" type="email" placeholder="email@empresa.com"></div>
+    </div>
+    <div class="light-field"><label>Observação</label><textarea id="assetObs" rows="2" placeholder="Observação opcional"></textarea></div>
+    <div class="modal-actions"><button class="btn btn-light" onclick="confirmar(false)">Manter local cadastrado</button><button class="btn btn-primary" onclick="confirmar(true)">Confirmar e atualizar local</button></div>
   </div>
+</div>
 
-  <div id="reader"></div>
-  <div class="status-bar" id="statusBar">Aponte a câmera para o QR Code ou código de barras</div>
-
-  <div class="panel">
-    <div class="row">
-      <select id="selModo" onchange="document.getElementById('lblModo').textContent = this.options[this.selectedIndex].text">
-        <option value="INVENTARIO">📦 Inventário Geral</option>
-        <option value="ELETRONICOS">🖨️ Eletrônicos</option>
-      </select>
-      <input type="text" id="inpLocal" placeholder="Local (opcional)" />
+<!-- Modal de cadastro novo -->
+<div class="modal" id="newModal">
+  <div class="modal-card">
+    <div class="modal-top"><h2>Cadastrar equipamento novo</h2><button class="xbtn" onclick="cancelarModal()">×</button></div>
+    <div class="equipment"><strong>Serial identificado</strong><small id="newEquipCode">—</small></div>
+    <div class="light-field"><label>Descrição / Modelo *</label><input id="newEquipName" placeholder="Ex.: Notebook Dell Latitude"></div>
+    <div class="row2">
+      <div class="light-field"><label>Localização</label><select id="newEquipLocation"></select></div>
+      <div class="light-field"><label>Estado</label><select id="newEquipState"><option value="🟢 Funcionando">Funcionando</option><option value="🔴 Com Defeito">Com defeito</option></select></div>
     </div>
-
-    <div class="row">
-      <input type="text" id="inpManual" placeholder="Digitar código..." />
-      <button class="btn btn-send" onclick="processarCodigo(document.getElementById('inpManual').value)">✅ Validar</button>
+    <div class="row2">
+      <div class="light-field"><label>Colaborador</label><input id="newEquipColab" placeholder="Nome, se alocado"></div>
+      <div class="light-field"><label>Email de alocação</label><input id="newEquipEmail" type="email" placeholder="email@empresa.com"></div>
     </div>
-
-    <div class="row">
-      <button class="btn btn-switch" onclick="trocarCamera()">🔄 Trocar Câmera</button>
-      <button class="btn btn-close" onclick="window.close()">✕ Fechar</button>
-    </div>
+    <div class="modal-actions"><button class="btn btn-light" onclick="cancelarModal()">Cancelar</button><button class="btn btn-primary" onclick="cadastrarNovo()">Cadastrar na base</button></div>
   </div>
+</div>
+<div class="toast" id="toast"></div>
 
-  <script>
-    var params = new URLSearchParams(window.location.search);
-    var API_URL = params.get("api") || localStorage.getItem("SPX_WEBAPP_API") || "";
-    var MODO_INICIAL = params.get("modo") || "INVENTARIO";
+<script>
+(function(){
+  'use strict';
+  var params = new URLSearchParams(location.search);
+  var bridgeId = params.get('bridge') || '';
+  var pending = {};
+  var requestCounter = 0;
+  var bridgeReady = false;
+  var cycleActive = false;
+  var camera = null;
+  var cameraRunning = false;
+  var cameraBusy = false;
+  var torchOn = false;
+  var track = null;
+  var currentAsset = null;
+  var localizacoes = [];
+  var somAtivo = localStorage.getItem('SPX_MOBILE_SOUND') !== 'OFF';
+  var vibracaoAtiva = localStorage.getItem('SPX_MOBILE_VIBRATION') !== 'OFF';
+  var codeFormats = [];
 
-    if (API_URL) localStorage.setItem("SPX_WEBAPP_API", API_URL);
-    document.getElementById("selModo").value = MODO_INICIAL;
-    document.getElementById("lblModo").textContent = MODO_INICIAL === "ELETRONICOS" ? "🖨️ Eletrônicos" : "📦 Inventário Geral";
-
-    var html5Qr = null;
-    var cameras = [];
-    var idxCam = 0;
-    var ultimoCod = "";
-    var ultimoTs = 0;
-
-    function setStatus(tipo, texto) {
-      var el = document.getElementById("statusBar");
-      el.className = "status-bar " + (tipo || "");
-      el.textContent = texto;
-    }
-
-    async function processarCodigo(raw) {
-      var codigo = String(raw || "").trim();
-      if (!codigo) return;
-
-      if (navigator.vibrate) navigator.vibrate(110);
-      setStatus("", "⏳ Validando: " + codigo + "...");
-
-      if (window.opener && !window.opener.closed) {
-        window.opener.postMessage({ tipo: "SPX_CODIGO_LIDO", codigo: codigo }, "*");
-        setStatus("ok", "✅ Enviado ao Painel: " + codigo);
-        document.getElementById("inpManual").value = "";
-        return;
-      }
-
-      if (!API_URL) {
-        setStatus("err", "⚠️ Link da API não configurado. Abra pelo botão 'Scanner GitHub' no Painel SPX.");
-        return;
-      }
-
-      var modo = document.getElementById("selModo").value;
-      var local = document.getElementById("inpLocal").value.trim();
-
-      try {
-        var resp = await fetch(API_URL, {
-          method: "POST",
-          body: JSON.stringify({
-            acao: modo === "ELETRONICOS" ? "BIPAR_ELETRONICO" : "BIPAR_INVENTARIO",
-            codigo: codigo,
-            local: local
-          })
-        });
-        var json = await resp.json();
-        setStatus(json.ok ? "ok" : "err", json.msg || codigo);
-        document.getElementById("inpManual").value = "";
-      } catch (e) {
-        setStatus("err", "❌ Erro de conexão: " + e.message);
-      }
-    }
-
-    function iniciarCamera(deviceId) {
-      var formatos = [
-        Html5QrcodeSupportedFormats.QR_CODE,
-        Html5QrcodeSupportedFormats.CODE_128,
-        Html5QrcodeSupportedFormats.CODE_39,
-        Html5QrcodeSupportedFormats.EAN_13,
-        Html5QrcodeSupportedFormats.ITF,
-        Html5QrcodeSupportedFormats.DATA_MATRIX
-      ];
-      html5Qr = new Html5Qrcode("reader", { formatsToSupport: formatos, verbose: false });
-      html5Qr.start(
-        deviceId || { facingMode: "environment" },
-        {
-          fps: 12,
-          qrbox: function(w, h) {
-            var m = Math.floor(Math.min(w, h) * 0.8);
-            return { width: m, height: Math.floor(m * 0.6) };
-          }
-        },
-        function(texto) {
-          var agora = Date.now();
-          if (texto === ultimoCod && (agora - ultimoTs) < 2500) return;
-          ultimoCod = texto;
-          ultimoTs = agora;
-          processarCodigo(texto);
-        },
-        function() {}
-      ).catch(function(err) {
-        setStatus("err", "❌ Permita o acesso à câmera nas configurações do navegador.");
-      });
-    }
-
-    function trocarCamera() {
-      if (cameras.length < 2) return;
-      idxCam = (idxCam + 1) % cameras.length;
-      if (html5Qr) {
-        html5Qr.stop().then(function() { iniciarCamera(cameras[idxCam].id); });
-      }
-    }
-
-    window.addEventListener("load", function() {
-      Html5Qrcode.getCameras().then(function(devs) {
-        cameras = devs || [];
-        for (var i = 0; i < cameras.length; i++) {
-          var lbl = (cameras[i].label || "").toLowerCase();
-          if (lbl.indexOf("back") >= 0 || lbl.indexOf("rear") >= 0 || lbl.indexOf("traseira") >= 0 || lbl.indexOf("environment") >= 0) {
-            idxCam = i;
-            break;
-          }
-        }
-        iniciarCamera(cameras[idxCam] ? cameras[idxCam].id : null);
-      }).catch(function() {
-        iniciarCamera(null);
-      });
+  function el(id){return document.getElementById(id);}
+  function toast(msg){var t=el('toast');t.textContent=msg;t.style.display='block';clearTimeout(window._toastTimer);window._toastTimer=setTimeout(function(){t.style.display='none';},2600);}
+  function setCamStatus(txt,cls){el('cameraStatus').textContent=txt;el('cameraStatus').className='status '+(cls||'');}
+  function setBusy(v){cameraBusy=Boolean(v);el('startCameraBtn').disabled=v;}
+  function randomId(){return 'MOB-'+Date.now()+'-'+Math.floor(Math.random()*1000000);}
+  function sendToParent(type, request, requestId){
+    if(!window.opener || window.opener.closed) throw new Error('Painel de origem não está aberto.');
+    window.opener.postMessage({type:type,bridgeId:bridgeId,request:request||{},requestId:requestId||''},'*');
+  }
+  function request(action, data){
+    return new Promise(function(resolve,reject){
+      if(!bridgeReady && action!=='CONTEXTO') return reject(new Error('Conexão com o Apps Script ainda não está pronta.'));
+      var id='R'+(++requestCounter)+'-'+Date.now();
+      pending[id]={resolve:resolve,reject:reject};
+      try{sendToParent('SPX_MOBILE_REQUEST',{acao:action,dados:data||{},codigo:data&&data.codigo||''},id);}catch(e){delete pending[id];reject(e);return;}
+      setTimeout(function(){if(pending[id]){delete pending[id];reject(new Error('O servidor não respondeu. Verifique a guia do Apps Script.'));}},25000);
     });
-  </script>
+  }
+  function handshake(){
+    if(!bridgeId || !window.opener || window.opener.closed){el('bridgeError').style.display='block';setCamStatus('Sem conexão','err');el('startCameraBtn').disabled=true;return;}
+    var id='HELLO-'+Date.now();pending[id]={resolve:function(res){bridgeReady=true;contextLoaded(res);},reject:function(err){el('bridgeError').style.display='block';toast(err.message);}};
+    try{sendToParent('SPX_MOBILE_READY',{acao:'CONTEXTO'},id);}catch(e){pending[id].reject(e);}
+    setTimeout(function(){if(!bridgeReady){el('bridgeError').style.display='block';setCamStatus('Aguardando Apps Script','err');}},7000);
+  }
+  window.addEventListener('message',function(ev){
+    if(ev.source!==window.opener || !ev.data || ev.data.type!=='SPX_BRIDGE_RESPONSE' || ev.data.bridgeId!==bridgeId) return;
+    var item=pending[ev.data.requestId];if(!item)return;delete pending[ev.data.requestId];
+    var result=ev.data.resultado||{};
+    if(item.resolve)item.resolve(result);
+  });
+  function contextLoaded(ctx){
+    if(!ctx || !ctx.ok){el('bridgeError').style.display='block';return;}
+    el('bridgeError').style.display='none';
+    el('operatorLabel').textContent=(ctx.operador||'Operador')+(ctx.emailOperador?' • '+ctx.emailOperador:'');
+    el('cycleChip').textContent=ctx.ciclo&&ctx.ciclo.id?ctx.ciclo.id:'SEM CICLO';
+    cycleActive=Boolean(ctx.ciclo && ctx.ciclo.id);
+    if(!cycleActive){setCamStatus('Inventário encerrado','err');el('startCameraBtn').disabled=true;el('startCameraBtn').textContent='Inicie o ciclo no painel';el('manualCode').disabled=true;toast('Inicie um ciclo no painel Apps Script antes de bipar.');}
+    else {el('startCameraBtn').disabled=false;el('startCameraBtn').textContent=cameraRunning?'Câmera ativa':'Ativar câmera traseira';el('manualCode').disabled=false;}
+    localizacoes=ctx.localizacoes||[];
+    populateLocations();
+    updateSummary(ctx.resumo||{});
+    setCamStatus(cameraRunning?'Câmera ligada':'Câmera pronta',cameraRunning?'ok':'');
+    el('soundBtn').textContent='♫ Som: '+(somAtivo?'ON':'OFF');
+    el('vibrateBtn').textContent='▤ Vibração: '+(vibracaoAtiva?'ON':'OFF');
+  }
+  function populateLocations(){
+    var selects=[el('locationSelect'),el('foundLocation'),el('newEquipLocation')];
+    selects.forEach(function(sel){sel.innerHTML='';localizacoes.forEach(function(l){var o=document.createElement('option');o.value=l.nome;o.textContent=l.nome;sel.appendChild(o);});});
+    var saved=localStorage.getItem('SPX_MOBILE_LOCATION');
+    if(saved && localizacoes.some(function(l){return l.nome===saved;}))el('locationSelect').value=saved;
+    if(el('locationSelect').value){el('foundLocation').value=el('locationSelect').value;el('newEquipLocation').value=el('locationSelect').value;}
+  }
+  function updateSummary(s){
+    var total=Number(s.totalInicial)||0,conf=Number(s.conferidosInicial)||0,pend=Number(s.pendentesInicial)||0,pct=Number(s.porcentagemInicial)||0;
+    el('confirmedValue').textContent=conf+' / '+total;el('pendingValue').textContent=pend;el('progressPct').textContent=pct.toLocaleString('pt-BR')+'%';el('progressBar').style.width=Math.max(0,Math.min(100,pct))+'%';el('newCount').textContent='Novos: '+(Number(s.novosEquipamentos)||0);
+  }
+  function atualizarLocalResumo(){var v=el('locationSelect').value;localStorage.setItem('SPX_MOBILE_LOCATION',v);el('foundLocation').value=v;el('newEquipLocation').value=v;}
+  window.atualizarLocalResumo=atualizarLocalResumo;
+  function playFeedback(){if(vibracaoAtiva && navigator.vibrate)navigator.vibrate(75);if(!somAtivo)return;try{var Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;var ctx=new Ctx(),osc=ctx.createOscillator(),gain=ctx.createGain();osc.frequency.value=1040;gain.gain.value=.07;osc.connect(gain);gain.connect(ctx.destination);osc.start();setTimeout(function(){osc.stop();ctx.close();},85);}catch(e){}}
+  function playError(){if(vibracaoAtiva && navigator.vibrate)navigator.vibrate([80,40,80]);}
+  function alternarSom(){somAtivo=!somAtivo;localStorage.setItem('SPX_MOBILE_SOUND',somAtivo?'ON':'OFF');el('soundBtn').textContent='♫ Som: '+(somAtivo?'ON':'OFF');}
+  function alternarVibracao(){vibracaoAtiva=!vibracaoAtiva;localStorage.setItem('SPX_MOBILE_VIBRATION',vibracaoAtiva?'ON':'OFF');el('vibrateBtn').textContent='▤ Vibração: '+(vibracaoAtiva?'ON':'OFF');}
+  window.alternarSom=alternarSom;window.alternarVibracao=alternarVibracao;
+
+  function supportedFormats(){
+    if(typeof Html5QrcodeSupportedFormats==='undefined')return [];
+    var names=['QR_CODE','CODE_128','CODE_39','CODE_93','EAN_13','EAN_8','ITF','DATA_MATRIX','PDF_417','UPC_A','UPC_E'];
+    return names.map(function(n){return Html5QrcodeSupportedFormats[n];}).filter(function(v){return v!==undefined;});
+  }
+  function setupTrackFeatures(){
+    var video=el('reader').querySelector('video');if(!video||!video.srcObject)return;
+    try{track=video.srcObject.getVideoTracks()[0];var caps=track.getCapabilities?track.getCapabilities():{};
+      var torchAvailable=Boolean(caps&&caps.torch);el('torchBtn').disabled=!torchAvailable;el('torchBtn').classList.toggle('btn-disabled',!torchAvailable);
+      if(caps&&Array.isArray(caps.focusMode)&&caps.focusMode.indexOf('continuous')>=0){track.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(function(){});}
+    }catch(e){el('torchBtn').disabled=true;}
+  }
+  async function iniciarCamera(){
+    if(!bridgeReady){toast('Conecte primeiro ao Apps Script.');return;}
+    if(!cycleActive){toast('Inicie um ciclo de inventário no painel Apps Script.');return;}
+    if(cameraRunning)return;
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Este navegador não oferece acesso à câmera.');return;}
+    try{
+      el('startCameraBtn').innerHTML='<span class="spinner"></span> Abrindo câmera';
+      if(!camera)camera=new Html5Qrcode('reader',{formatsToSupport:supportedFormats(),verbose:false});
+      await camera.start({facingMode:'environment'},{fps:15,qrbox:function(w,h){var width=Math.min(Math.floor(w*.84),360);return {width:width,height:Math.min(Math.floor(width*.62),230)};},aspectRatio:1.4},onDecoded,function(){});
+      cameraRunning=true;el('cameraPlaceholder').style.display='none';setCamStatus('Câmera ligada','ok');el('startCameraBtn').textContent='Câmera ativa';
+      setTimeout(setupTrackFeatures,450);
+    }catch(err){cameraRunning=false;setCamStatus('Falha na câmera','err');el('cameraPlaceholder').style.display='flex';el('startCameraBtn').textContent='Tentar novamente';toast('Não foi possível abrir a câmera. Verifique a permissão do navegador.');}
+  }
+  window.iniciarCamera=iniciarCamera;
+  async function alternarLanterna(){
+    if(!track){toast('Lanterna não disponível neste aparelho.');return;}
+    try{var caps=track.getCapabilities?track.getCapabilities():{};if(!caps.torch){toast('Lanterna não suportada.');return;}torchOn=!torchOn;await track.applyConstraints({advanced:[{torch:torchOn}]});el('torchBtn').textContent=torchOn?'☼ Lanterna ON':'☼ Lanterna';}catch(e){torchOn=false;toast('Não foi possível controlar a lanterna.');}
+  }
+  window.alternarLanterna=alternarLanterna;
+  function normalizarCodigo(raw){return String(raw||'').replace(/[\u200B-\u200D\uFEFF\x00-\x1F\x7F]/g,'').trim().toUpperCase();}
+  async function onDecoded(text){
+    if(cameraBusy)return;
+    if(!cycleActive){toast('Não existe inventário ativo.');return;}
+    var code=normalizarCodigo(text);if(!code)return;
+    setBusy(true);playFeedback();el('lastName').textContent='Código identificado: '+code;el('lastDetails').textContent='Consultando cadastro no Apps Script...';el('lastStatus').textContent='Consultando';
+    try{
+      var res=await request('CONSULTAR',{codigo:code});
+      if(res&&res.ok&&res.encontrado){openConfirm(res);}
+      else if(res&&res.ok&&res.encontrado===false){openNew(code);}
+      else{throw new Error((res&&res.mensagem)||'Falha ao consultar o equipamento.');}
+    }catch(err){setBusy(false);playError();el('lastStatus').textContent='Erro';toast(err.message);}
+  }
+  function openConfirm(item){
+    currentAsset=item;el('modalEquipName').textContent=item.nome||'Equipamento';el('modalEquipCode').textContent='Serial: '+(item.codigo||'');el('modalEquipMeta').textContent='Responsável: '+(item.colab||'Não informado')+' • Último inventário: '+(item.dataUltimoInventario||'Sem registro');
+    el('registeredLocation').value=item.local||'';el('assetColab').value=item.colab||'';el('assetEmail').value=item.emailAlocacao||'';el('assetState').value=item.estado||'🟢 Funcionando';el('assetStock').value=item.estoque||'🖥️ Em Uso na Operação';el('assetObs').value=item.observacao||'';
+    el('foundLocation').value=el('locationSelect').value||item.local||'';el('localWarn').style.display=(el('foundLocation').value!==item.local)?'block':'none';el('alreadyWarn').style.display=item.jaConferido?'block':'none';
+    el('foundLocation').onchange=function(){el('localWarn').style.display=(el('foundLocation').value!==item.local)?'block':'none';};
+    el('confirmModal').classList.add('open');el('lastStatus').textContent='Aguardando confirmação';
+  }
+  function openNew(code){currentAsset={codigo:code};el('newEquipCode').textContent=code;el('newEquipName').value='';el('newEquipColab').value='';el('newEquipEmail').value='';el('newEquipLocation').value=el('locationSelect').value||'';el('newModal').classList.add('open');el('lastStatus').textContent='Novo equipamento';}
+  async function confirmar(alterarLocal){
+    if(!currentAsset)return;
+    var found=el('foundLocation').value;
+    if(alterarLocal && !found){toast('Selecione o local encontrado.');return;}
+    var payload={codigo:currentAsset.codigo,local:found,localEncontrado:found,alterarLocal:Boolean(alterarLocal),estoque:el('assetStock').value,colab:el('assetColab').value.trim(),emailAlocacao:el('assetEmail').value.trim(),estado:el('assetState').value,observacao:el('assetObs').value.trim(),origem:'MOBILE',operationId:randomId()};
+    document.querySelectorAll('#confirmModal button').forEach(function(b){b.disabled=true;});
+    try{var res=await request('CONFIRMAR',payload);if(!res||!res.ok)throw new Error((res&&res.mensagem)||'Não foi possível registrar a conferência.');
+      el('confirmModal').classList.remove('open');el('lastName').textContent=(res.nome||currentAsset.nome)+' • '+res.codigo;el('lastDetails').textContent='Local: '+(res.local||found)+' • Operador: '+(res.operador||'registrado');el('lastStatus').textContent=res.tipo==='REVALIDADO'?'Revalidado':'Confirmado';
+      toast(!alterarLocal && found && currentAsset.local && found!==currentAsset.local?'Conferência registrada; divergência de localização aberta para auditoria.':(res.mensagem||'Conferência registrada.'));await atualizarResumo();currentAsset=null;setBusy(false);
+    }catch(err){toast(err.message);playError();}
+    finally{document.querySelectorAll('#confirmModal button').forEach(function(b){b.disabled=false;});}
+  }
+  window.confirmar=confirmar;
+  async function cadastrarNovo(){
+    var name=el('newEquipName').value.trim();if(!name){toast('Informe a descrição do equipamento.');return;}
+    var payload={codigo:currentAsset.codigo,nome:name,local:el('newEquipLocation').value,estado:el('newEquipState').value,colab:el('newEquipColab').value.trim(),emailAlocacao:el('newEquipEmail').value.trim(),estoque:el('newEquipColab').value.trim()?'👤 Alocado ao Colaborador':'📦 Em Estoque',origem:'MOBILE'};
+    try{var res=await request('CADASTRAR',payload);if(!res||!res.ok)throw new Error((res&&res.mensagem)||'Não foi possível cadastrar.');el('newModal').classList.remove('open');el('lastName').textContent=res.nome+' • '+res.codigo;el('lastDetails').textContent='Novo equipamento cadastrado em '+res.local;el('lastStatus').textContent='Cadastrado';toast(res.mensagem);currentAsset=null;await atualizarResumo();setBusy(false);}catch(err){toast(err.message);playError();}
+  }
+  window.cadastrarNovo=cadastrarNovo;
+  function cancelarModal(){el('confirmModal').classList.remove('open');el('newModal').classList.remove('open');currentAsset=null;setBusy(false);el('lastStatus').textContent='Leitura liberada';}
+  window.cancelarModal=cancelarModal;
+  function lerManual(){if(!cycleActive){toast('Inicie um ciclo de inventário no painel Apps Script.');return;}var value=el('manualCode').value.trim();if(!value)return;el('manualCode').value='';onDecoded(value);}
+  window.lerManual=lerManual;
+  el('manualCode').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();lerManual();}});
+  async function atualizarResumo(){try{var ctx=await request('CONTEXTO',{});if(ctx&&ctx.ok)contextLoaded(ctx);else toast((ctx&&ctx.mensagem)||'Resumo indisponível.');}catch(e){toast(e.message);}}
+  window.atualizarResumo=atualizarResumo;
+  function mostrarResumo(){toast('Conferidos: '+el('confirmedValue').textContent+' • Pendentes: '+el('pendingValue').textContent+' • '+el('progressPct').textContent);}
+  window.mostrarResumo=mostrarResumo;
+  function irScanner(){document.querySelector('.camera-wrap').scrollIntoView({behavior:'smooth'});}
+  window.irScanner=irScanner;
+  if(window.opener&&!window.opener.closed&&bridgeId){handshake();}else{el('bridgeError').style.display='block';el('startCameraBtn').disabled=true;setCamStatus('Abra pelo Apps Script','err');}
+})();
+</script>
 </body>
 </html>
